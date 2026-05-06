@@ -1,60 +1,65 @@
-# 🕸️ Proyecto: Eficiencia de Difusión en Redes de Mundo Pequeño (Small-World)
-**Curso:** Procesos Estocásticos (DS3012) - UTEC 2026-1
-**Objetivo:** Modelar y simular la conectividad y difusión de información mediante Caminatas Aleatorias (Random Walks) sobre grafos complejos.
+# Propagación Epidémica en Redes de Mundo Pequeño
+**Curso:** Procesos Estocásticos (DS3012) — UTEC 2026-1  
+**Sector:** Salud Pública — Epidemiología Computacional  
+**Objetivo:** Modelar la difusión de enfermedades infecciosas en redes de contacto social mediante Cadenas de Markov (DTMC) sobre el modelo Watts-Strogatz, replicando los resultados de Kuperman & Abramson (2001).
 
 ---
 
-## 🎯 Contexto del Problema
-En sistemas complejos (redes sociales, redes eléctricas, propagación de virus), el fenómeno de "Mundo Pequeño" explica cómo un nodo puede conectar con cualquier otro en un número sorprendentemente bajo de saltos. El proyecto busca cuantificar este fenómeno usando la teoría de **Cadenas de Markov de Tiempo Discreto (DTMC)**.
+## Literatura Base
 
-## 🏗️ Arquitectura del Modelo Estocástico
-
-### 1. Definición del Grafo (Modelo Watts-Strogatz)
-Generaremos una red $G(V, E)$ donde:
-- $V$: Nodos (entidades).
-- $E$: Aristas (conexiones).
-- **Parámetros:** - $n$: Número de nodos (~500 a 1000).
-    - $k$: Cada nodo se conecta a $k$ vecinos cercanos.
-    - $p$: Probabilidad de "reconexión aleatoria" (atajos).
-
-### 2. Formalismo de Cadena de Markov
-Cada caminata aleatoria se modela como una DTMC donde la **Matriz de Transición** $P$ se define como:
-$$P_{ij} = \begin{cases} \frac{1}{deg(v_i)} & \text{si } (v_i, v_j) \in E \\ 0 & \text{en otro caso} \end{cases}$$
-Donde $deg(v_i)$ es el grado de salida del nodo.
-
-### 3. Métricas Estocásticas a Calcular
-- **Hitting Time (Tiempo de Golpe) $E[T_{ij}]$:** Esperanza matemática del número de pasos para llegar del nodo $i$ al $j$.
-- **Commute Time:** $H(i, j) + H(j, i)$.
-- **Distribución Estacionaria $\pi$:** Vector que satisface $\pi P = \pi$, representando la importancia (centralidad) de cada nodo en el proceso de difusión.
-- **Velocidad de Convergencia:** Analizar el segundo autovalor más grande ($\lambda_2$) de la matriz $P$, que determina qué tan rápido se esparce la información en la red.
+| Rol | Referencia |
+|---|---|
+| **Paper a replicar** | Kuperman, M. & Abramson, G. (2001). *Small World Effect in an Epidemiological Model*. Physical Review Letters, 86(13), 2909–2912. |
+| **Modelo de red** | Watts, D.J. & Strogatz, S.H. (1998). *Collective dynamics of 'small-world' networks*. Nature, 393, 440–442. |
+| **Marco teórico DTMC** | Ige, O. (2020). *Markov Chain Epidemic Models and Parameter Estimation*. Tesis M.A., Marshall University. |
+| **Validación moderna** | Thurner, S., Klimek, P. & Hanel, R. (2020). *A network-based explanation of why most COVID-19 infection curves are linear*. PNAS, 117(37), 22684–22689. |
 
 ---
 
-## 🛠️ RoadMap de Implementación (Tareas para el Agente)
+## Contexto del Problema
 
-### Fase 1: Generación y Estructura (Fase Actual)
-- [ ] Implementar script en Python usando `networkx` para generar redes de Watts-Strogatz.
-- [ ] Crear función para extraer la Matriz de Transición $P$ desde el objeto grafo.
-- [ ] Visualizar el grafo resaltando los "atajos" creados por el parámetro $p$.
+En una red de contacto social, cada persona (nodo) puede transmitir una enfermedad a sus vecinos. El fenómeno **Small-World** (Watts & Strogatz, 1998) muestra que un pequeño número de contactos aleatorios de largo alcance (atajos) transforma radicalmente la dinámica de propagación: la enfermedad alcanza a más personas, más rápido.
 
-### Fase 2: Simulación y Análisis de Monte Carlo
-- [ ] Desarrollar un simulador de **Caminata Aleatoria**: Un agente que salta de nodo en nodo según las probabilidades de $P$.
-- [ ] Ejecutar 10,000 simulaciones para estimar el "Tiempo de Conexión promedio" entre dos nodos aleatorios.
-- [ ] Comparar resultados de la simulación vs. el cálculo analítico (inversión de matrices).
-
-### Fase 3: Análisis de Sensibilidad
-- [ ] Evaluar cómo varía el tiempo de conexión al cambiar $p$ (de una red regular a una de mundo pequeño).
-- [ ] Graficar la relación entre "Número de Pasos" vs. "Probabilidad de Reconexión".
+**Pregunta central:** ¿Cómo afecta la probabilidad de reconexión $p$ de la red al tamaño y velocidad de una epidemia?
 
 ---
 
-## 📊 Entregables Esperados
-1. **Notebook de Python:** Con el generador de grafos y el motor de simulación estocástica.
-2. **Visualizaciones:** Gráficos de dispersión de los Hitting Times.
-3. **Análisis Matemático:** Cálculo de la distribución estacionaria para identificar nodos críticos.
+## Arquitectura del Modelo
 
-## 🛠️ Stack Tecnológico Sugerido
+### 1. Red de Contacto — Watts-Strogatz $G(n, k, p)$
+- $n$: número de personas (~300–500)
+- $k$: contactos cercanos por persona
+- $p$: probabilidad de "atajo" aleatorio
+
+### 2. Modelo SIR como DTMC
+Cada nodo $i$ tiene estado $X_i(t) \in \{S, I, R\}$ con probabilidades de transición:
+
+$$P(i: S \to I \mid t) = 1 - (1-\beta)^{k_I(i,t)}, \qquad k_I(i,t) = \text{vecinos infectados de } i$$
+$$P(i: I \to R \mid t) = \gamma$$
+
+### 3. Métricas Estocásticas
+- **Hitting Time** $H(i,j)$: pasos esperados para que el contagio llegue de $i$ a $j$
+- **Distribución estacionaria** $\pi_i = \deg(i)/\text{vol}(G)$: nodos más visitados
+- **Gap espectral** $\gamma = 1 - \lambda_2$: velocidad de mezcla de la DTMC
+- **Tamaño final** $R(\infty)/N$: fracción total de población infectada
+
+---
+
+## Entregables
+
+| Archivo | Estado |
+|---|---|
+| `notebooks/analisis.ipynb` | Completado — framework WS + DTMC (figs 1–7) |
+| `notebooks/sir_epidemico.ipynb` | Completado — modelo SIR + Kuperman (figs 8–11) |
+| `slides/outline.md` | Completado — guión PPT 11 slides |
+| `sources/` | Papers de referencia |
+| Informe Word/LaTeX | Pendiente |
+| PPT final | Pendiente |
+
+---
+
+## Stack Tecnológico
 - `python` 3.10+
-- `networkx` (Manejo de grafos)
-- `numpy` / `scipy` (Álgebra lineal para matrices de transición)
-- `matplotlib` / `seaborn` (Visualización)
+- `networkx` — generación y análisis de grafos
+- `numpy` / `scipy` — álgebra lineal, autovalores
+- `matplotlib` / `seaborn` — visualización
